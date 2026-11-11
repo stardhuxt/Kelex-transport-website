@@ -1,26 +1,288 @@
 @import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/oswald";
 
+/*
+  KELEX TRANSPORT LTD design tokens.
+  Colours sampled from the Accra office signage and the logo emblem.
+  Kelex wants a deep, dark page throughout (not the light off-white the
+  original style kit used), so the whole token set below is dark-first:
+  the accent colours (gold, green, blue, red, teal) do the "colourful and
+  photo-led" work the style guide asks for, popping against a dark surface
+  instead of against off-white.
+
+  Three named colour schemes ("navy", "forest", "charcoal") share this same
+  structure and only change the dark "surface family" (background, card,
+  secondary, muted, border, the two deep full-bleed surfaces) plus the text
+  colour that sits on it. The gold brand accent stays constant across all
+  three so the site is still recognisably Kelex whichever scheme is active.
+  The admin picks the active one from /admin/appearance; app/layout.tsx
+  reads it from the database and sets it as `data-theme` on <html>, so this
+  file is the only place that needs to know what the three schemes look like.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #16364f;
+  --foreground: #f5f2e4;
+  --card: #1d4162;
+  --card-foreground: #f5f2e4;
+  --primary: #eeb400;
+  --primary-foreground: #1a1200;
+  --secondary: #214a6e;
+  --secondary-foreground: #f5f2e4;
+  --muted: #245074;
+  --muted-foreground: #bdd0de;
+  --accent: #eeb400;
+  /* Dark text on the official gold meets WCAG AA. White text on it does not. */
+  --accent-foreground: #1a1200;
+  /* Lighter tint of the accent for small gold text on dark backgrounds */
+  --accent-strong: #ffd35c;
+  --destructive: #e23a5c;
+  --border: #2f5d83;
+  --ring: #eeb400;
+  /* The deepest surfaces: full-bleed hero/footer/intro backgrounds, and a
+     mid-depth surface for a secondary full-bleed section (ready-to-travel). */
+  --surface-0: #0d2438;
+  --surface-1: #16364f;
+  --surface-2: #163f61;
+  --chart-1: #eeb400;
+  --chart-2: #2e9e4f;
+  --chart-3: #1e88c7;
+  --chart-4: #c2143a;
+  --chart-5: #117d8a;
+  --success: #3fb866;
+  --warning: #ffd35c;
+  --radius: 1rem;
+}
+
+:root[data-theme="forest"] {
+  --background: #15301f;
+  --foreground: #f2f1e4;
+  --card: #1c3d28;
+  --card-foreground: #f2f1e4;
+  --secondary: #20452d;
+  --secondary-foreground: #f2f1e4;
+  --muted: #234a30;
+  --muted-foreground: #c4d6c8;
+  --border: #2d5a3b;
+  --surface-0: #0e2416;
+  --surface-1: #15301f;
+  --surface-2: #1c4a2d;
+}
+
+:root[data-theme="charcoal"] {
+  --background: #262a30;
+  --foreground: #f3f1e8;
+  --card: #2f343b;
+  --card-foreground: #f3f1e8;
+  --secondary: #353b43;
+  --secondary-foreground: #f3f1e8;
+  --muted: #383e47;
+  --muted-foreground: #c9ccd2;
+  --border: #454c56;
+  --surface-0: #1b1e22;
+  --surface-1: #262a30;
+  --surface-2: #32383f;
+}
+
+/*
+  The one light scheme: a warm off-white page with dark, high-contrast text.
+  --accent-strong flips to a deep amber here (small gold text reads fine on a
+  dark surface but disappears on white, so this theme needs its own darker
+  shade) — it's the only token whose *value family* changes rather than just
+  its surface. The full-bleed photo/colour sections (hero, footer, why-us,
+  get-involved) keep their own dark surface-0/1/2, same as the other three
+  schemes, since those are built for white text over a photo or a saturated
+  colour and were never meant to flip with the page background.
+*/
+:root[data-theme="bright"] {
+  --background: #faf7ef;
+  --foreground: #221d12;
+  --card: #ffffff;
+  --card-foreground: #221d12;
+  --secondary: #f1ead9;
+  --secondary-foreground: #221d12;
+  --muted: #ece3cd;
+  --muted-foreground: #5c5340;
+  --accent-strong: #8a5a00;
+  --destructive: #c21f3f;
+  --border: #e1d6b8;
+  --surface-0: #18140f;
+  --surface-1: #221c15;
+  --surface-2: #2c251b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", Georgia, serif;
+  /* Condensed display face for the homepage showcase and coloured boxes only */
+  --font-display: "Oswald Variable", "Arial Narrow", sans-serif;
+  --radius-sm: calc(var(--radius) - 10px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+    /* Keeps a section heading clear of the fixed header when a menu link jumps to it. */
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* a quiet depth cue so large flat sections don't read as a single flat navy block */
+    background-image: radial-gradient(circle at 15% 0%, rgba(238, 180, 0, 0.06), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(30, 136, 199, 0.08), transparent 45%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+  Glowing brand cursor. Only switched on by the CustomCursor component for mouse users,
+  so touch screens and keyboard users are unaffected.
+*/
+.cursor-layer {
+  display: none;
+}
+.custom-cursor .cursor-layer {
+  display: block;
+}
+.custom-cursor,
+.custom-cursor * {
+  cursor: none !important;
+}
+.custom-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.cursor-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.2s;
+}
+.cursor-visible .cursor-layer {
+  opacity: 1;
+}
+.cursor-arrow {
+  /* The tip of the arrow sits exactly on the pointer position */
+  display: block;
+  margin: -3.75px 0 0 -5px;
+  transform-origin: 5px 3.75px;
+  filter: drop-shadow(0 0 3px rgba(238, 180, 0, 0.95)) drop-shadow(0 0 8px rgba(46, 158, 79, 0.7))
+    drop-shadow(0 0 16px rgba(30, 136, 199, 0.65));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+}
+.cursor-hover .cursor-arrow {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 4px rgba(238, 180, 0, 1)) drop-shadow(0 0 12px rgba(46, 158, 79, 0.85))
+    drop-shadow(0 0 24px rgba(30, 136, 199, 0.7));
+}
+.cursor-down .cursor-arrow {
+  transform: scale(0.88);
+}
+.cursor-typing .cursor-layer {
+  opacity: 0 !important;
+}
+
+/* Homepage showcase motion */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+@utility animate-rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cursor-arrow {
+    transition-duration: 0.9s !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
 }

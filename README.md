@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kelex Transport Ltd website
 
-## Getting Started
+The Kelex Transport website: a public homepage plus a staff admin area for
+editing its wording, boxes, photos and colours. Built with Next.js and
+Supabase (database and login).
 
-First, run the development server:
+## Run it on your computer
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install Node.js 20 or newer.
+2. Open a terminal in this folder and run:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```
+   npm install
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Open http://localhost:3000.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The `.env.local` file in this folder holds the keys for the Kelex Supabase
+project, so the site shows the live content straight away. Keep that file
+private. It is excluded from git by `.gitignore`.
 
-## Learn More
+## The admin area
 
-To learn more about Next.js, take a look at the following resources:
+Open `/admin` (or click "Admin" at the bottom of the homepage) and sign in.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Username: `admin`
+- Password: `1234`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**This login is temporary.** Change it before the site goes live (see
+"Before going live" below).
 
-## Deploy on Vercel
+| Page | What it changes |
+| --- | --- |
+| Homepage sections | The wording of each section, the route stops, the contact buttons, which sections show, and their order |
+| Why choose us | The coloured boxes. Add, edit, reorder or remove them |
+| Photos | The homepage gallery. Every photo with the permission box ticked shows there, oldest first |
+| Appearance | The colour scheme: four presets, or any two colours of your own |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Adding or removing a box, photo, button or section never breaks the layout:
+each one is a tile in a fixed grid, so the rest simply close up or wrap.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Fixed parts of the page (changed in the code, not in admin): the photo
+behind the slideshow, the three small slideshow cards, the office details
+and maps, the advertisement box and the footer.
+
+## Putting it online (Vercel)
+
+1. Put this folder in a GitHub repository (the `.env.local` file is not
+   uploaded, which is correct).
+2. In Vercel, choose "Add New Project" and import that repository.
+3. Add these two Environment Variables, with the same values as in
+   `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Click Deploy. No other settings need changing.
+
+## Before going live
+
+- **Change the admin password.** In the Supabase dashboard go to
+  Authentication, Users, pick the admin user and set a strong password.
+  Then delete the `admin` shortcut (`TEMP_USERNAMES`) in
+  `lib/actions/auth.ts` and sign in with the email address instead.
+- Check the phone numbers, addresses and the advertisement wording once more.
+
+## Where things are
+
+- `app/` pages: the homepage, `/login` and `/admin`.
+- `components/sections.tsx` the homepage sections.
+- `public/gallery/` the 28 photos carried over from the old site.
+- `supabase/schema.sql` the full database setup, only needed to recreate
+  the database from scratch in a new Supabase project.

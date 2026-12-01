@@ -55,6 +55,18 @@ and maps, the advertisement box and the footer.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 4. Click Deploy. No other settings need changing.
 
+## Keeping the database awake
+
+The free Supabase plan pauses a project after about a week with too little
+activity. While paused, the admin login fails and the site cannot load its
+live content. To prevent this for free, Vercel runs a small job once a day
+(set in `vercel.json`) that calls `/api/keep-alive`, which makes one tiny
+read from the database. You can open `/api/keep-alive` in a browser at any
+time: `"ok": true` means the database is awake.
+
+If it ever pauses anyway: sign in at supabase.com, open the project and
+click **Resume project**.
+
 ## Before going live
 
 - **Change the admin password.** In the Supabase dashboard go to

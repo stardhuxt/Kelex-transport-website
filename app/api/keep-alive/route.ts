@@ -1,4 +1,6 @@
 import { headers } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
+import { purgeExpiredRemovedMedia } from "@/lib/media-cleanup";
 
 /**
  * Keeps the free Supabase database from pausing.
@@ -7,7 +9,10 @@ import { headers } from "next/headers";
  * database activity. Vercel calls this route once a day (see the "crons"
  * entry in vercel.json), and each call makes one small read from the
  * database, which counts as activity. It reads only the site's colour
- * setting, which is public anyway, and changes nothing.
+ * setting, which is public anyway.
+ *
+ * The same daily call also deletes, for good, any photo that was removed in
+ * the admin area more than 5 days ago.
  */
 export async function GET() {
   // If a CRON_SECRET is set in Vercel, only Vercel's own scheduled call
@@ -30,8 +35,16 @@ export async function GET() {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       cache: "no-store",
     });
+    const deletedPhotos = res.ok
+      ? await purgeExpiredRemovedMedia(createClient(url, key, { auth: { persistSession: false } }))
+      : 0;
     return Response.json(
-      { ok: res.ok, database: res.ok ? "reachable" : `responded ${res.status}`, at: new Date().toISOString() },
+      {
+        ok: res.ok,
+        database: res.ok ? "reachable" : `responded ${res.status}`,
+        deletedPhotos,
+        at: new Date().toISOString(),
+      },
       { status: res.ok ? 200 : 502 },
     );
   } catch {

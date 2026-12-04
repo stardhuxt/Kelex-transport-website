@@ -9,7 +9,8 @@ import type { ImageOption } from "@/lib/db/types";
 type UploadResult = { ok: true; option: ImageOption } | { ok: false; message: string };
 
 const BUCKET = "media";
-const MAX_BYTES = 10 * 1024 * 1024;
+// Photos arrive already shrunk by lib/image-prep.ts; this is just a safety net.
+const MAX_BYTES = 3.5 * 1024 * 1024;
 
 export async function quickUploadAction(formData: FormData): Promise<UploadResult> {
   await requireStaff();
@@ -28,7 +29,7 @@ export async function quickUploadAction(formData: FormData): Promise<UploadResul
     return { ok: false, message: "Tick the box to confirm you have permission to use this photo." };
   }
   if (file.size > MAX_BYTES) {
-    return { ok: false, message: "That photo is too large (10MB limit)." };
+    return { ok: false, message: "That photo is too large. Please try a different photo." };
   }
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
     return { ok: false, message: "Please upload a JPEG, PNG or WEBP photo." };
@@ -46,9 +47,19 @@ export async function quickUploadAction(formData: FormData): Promise<UploadResul
     return { ok: false, message: `Upload failed: ${uploadError.message}` };
   }
 
+  // New photos go to the end of the gallery; the admin can drag them elsewhere.
+  const { data: last } = await supabase
+    .from("media_assets")
+    .select("position")
+    .is("deleted_at", null)
+    .order("position", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  const position = (last?.position ?? 0) + 1;
+
   const { data: row, error: insertError } = await supabase
     .from("media_assets")
-    .insert({ storage_path: path, alt_text: altText, rights_confirmed: rightsConfirmed })
+    .insert({ storage_path: path, alt_text: altText, rights_confirmed: rightsConfirmed, position })
     .select("*")
     .single();
 

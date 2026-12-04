@@ -191,12 +191,10 @@
 .custom-cursor .cursor-layer {
   display: block;
 }
-.custom-cursor,
-.custom-cursor * {
+/* The system cursor is hidden only while the glowing arrow is showing (see custom-cursor.tsx). */
+.custom-cursor.cursor-visible:not(.cursor-native),
+.custom-cursor.cursor-visible:not(.cursor-native) * {
   cursor: none !important;
-}
-.custom-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"]), textarea, [contenteditable="true"]) {
-  cursor: text !important;
 }
 .cursor-layer {
   position: fixed;
@@ -206,9 +204,9 @@
   pointer-events: none;
   opacity: 0;
   will-change: transform;
-  transition: opacity 0.2s;
+  /* No fade: the arrow must appear the instant the system cursor is hidden. */
 }
-.cursor-visible .cursor-layer {
+.cursor-visible:not(.cursor-native) .cursor-layer {
   opacity: 1;
 }
 .cursor-arrow {
@@ -227,9 +225,6 @@
 }
 .cursor-down .cursor-arrow {
   transform: scale(0.88);
-}
-.cursor-typing .cursor-layer {
-  opacity: 0 !important;
 }
 
 /* Homepage showcase motion */

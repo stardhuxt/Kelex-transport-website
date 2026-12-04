@@ -4,26 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { quickUploadAction } from "@/lib/actions/media";
 import { Button } from "@/components/ui/button";
-
-const MAX_SIDE = 2000;
-const SHRINK_ABOVE_BYTES = 2.5 * 1024 * 1024;
-
-async function shrink(file: File): Promise<File> {
-  if (file.size <= SHRINK_ABOVE_BYTES || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
-  } catch {
-    return file;
-  }
-}
+import { IMAGE_ACCEPT, prepareImage } from "@/lib/image-prep";
 
 /** Standalone "add a new photo to the library" card for the Photos admin page. */
 export function UploadPhoto() {
@@ -34,17 +15,34 @@ export function UploadPhoto() {
   const [rights, setRights] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [preparing, setPreparing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  function chooseFile(f: File | null) {
-    setMessage(null);
+  function showFile(f: File | null) {
     if (preview) URL.revokeObjectURL(preview);
     setFile(f);
     setPreview(f ? URL.createObjectURL(f) : null);
   }
 
+  // The photo is converted and shrunk as soon as it is chosen, so the preview
+  // shows exactly what will be uploaded and any problem shows up straight away.
+  async function chooseFile(f: File | null) {
+    setMessage(null);
+    showFile(null);
+    if (!f) return;
+    setPreparing(true);
+    const prepared = await prepareImage(f);
+    setPreparing(false);
+    if (!prepared.ok) {
+      if (fileRef.current) fileRef.current.value = "";
+      setMessage({ tone: "error", text: prepared.message });
+      return;
+    }
+    showFile(prepared.file);
+  }
+
   function reset() {
-    chooseFile(null);
+    showFile(null);
     setAlt("");
     setRights(false);
     if (fileRef.current) fileRef.current.value = "";
@@ -55,15 +53,19 @@ export function UploadPhoto() {
     if (!alt.trim()) return setMessage({ tone: "error", text: "Describe the photo in a few words first." });
     if (!rights) return setMessage({ tone: "error", text: "Tick the box to confirm you have permission to use this photo." });
     startTransition(async () => {
-      const data = new FormData();
-      data.set("file", await shrink(file));
-      data.set("alt_text", alt.trim());
-      data.set("rights_confirmed", "on");
-      const result = await quickUploadAction(data);
-      if (!result.ok) return setMessage({ tone: "error", text: result.message });
-      reset();
-      setMessage({ tone: "ok", text: "Photo uploaded." });
-      router.refresh();
+      try {
+        const data = new FormData();
+        data.set("file", file);
+        data.set("alt_text", alt.trim());
+        data.set("rights_confirmed", "on");
+        const result = await quickUploadAction(data);
+        if (!result.ok) return setMessage({ tone: "error", text: result.message });
+        reset();
+        setMessage({ tone: "ok", text: "Photo uploaded. It is now last in the gallery; drag it to move it." });
+        router.refresh();
+      } catch {
+        setMessage({ tone: "error", text: "The photo could not be uploaded. Check your connection and try again." });
+      }
     });
   }
 
@@ -74,10 +76,11 @@ export function UploadPhoto() {
         <input
           ref={fileRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={IMAGE_ACCEPT}
           className="sr-only"
           id="upload-photo-file"
-          onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
+          onChange={(e) => void chooseFile(e.target.files?.[0] ?? null)}
+          disabled={preparing || pending}
         />
         <label
           htmlFor="upload-photo-file"
@@ -88,6 +91,14 @@ export function UploadPhoto() {
           </svg>
           Upload from computer
         </label>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Any photo works, including iPhone photos. Large photos are made smaller automatically.
+        </p>
+        {preparing ? (
+          <p role="status" className="mt-2 text-sm font-medium">
+            Getting the photo ready…
+          </p>
+        ) : null}
       </div>
 
       {file ? (

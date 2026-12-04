@@ -5,7 +5,16 @@ import { useEffect, useRef } from "react";
 /**
  * Replaces the system cursor with a glowing brand arrow on devices that have a real mouse.
  * Touch screens are untouched: we check for a fine pointer before turning any of this on.
+ *
+ * The system cursor is only hidden while the glowing arrow is actually on screen, so there
+ * is never a moment with no pointer at all: before the mouse first moves, when it leaves the
+ * page or goes over the map, the normal cursor shows. Over a text box the normal typing
+ * cursor shows instead of the arrow, so it's clear where text will go.
  */
+const TEXT_FIELD =
+  "input:not([type='checkbox'], [type='radio'], [type='range'], [type='submit'], [type='button'], [type='file'], [type='color']), textarea, select, [contenteditable='true']";
+const INTERACTIVE = "a, button, label, [role='button'], input[type='submit'], input[type='button'], summary, [data-cursor-hover]";
+
 export function CustomCursor() {
   const layerRef = useRef<HTMLDivElement>(null);
 
@@ -27,41 +36,38 @@ export function CustomCursor() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       x = e.clientX;
       y = e.clientY;
-      html.classList.add("cursor-visible");
       if (!raf) raf = requestAnimationFrame(applyTransform);
-      const target = e.target as HTMLElement | null;
-      const interactive = target?.closest("a, button, [role='button'], input[type='submit'], input[type='button'], summary, [data-cursor-hover]");
-      html.classList.toggle("cursor-hover", Boolean(interactive));
+      const target = e.target instanceof Element ? e.target : null;
+      html.classList.toggle("cursor-native", Boolean(target?.closest(TEXT_FIELD)));
+      html.classList.toggle("cursor-hover", Boolean(target?.closest(INTERACTIVE)));
+      html.classList.add("cursor-visible");
     };
 
-    const onLeave = () => html.classList.remove("cursor-visible");
+    // Leaving the page, or moving onto the embedded map (which draws its own cursor).
+    const onOut = (e: MouseEvent) => {
+      const next = e.relatedTarget;
+      if (!next || (next instanceof Element && next.tagName === "IFRAME")) html.classList.remove("cursor-visible");
+    };
+    const onBlur = () => html.classList.remove("cursor-visible");
     const onDown = () => html.classList.add("cursor-down");
     const onUp = () => html.classList.remove("cursor-down");
 
-    const onFocusIn = (e: FocusEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing = Boolean(target?.closest("input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']"));
-      html.classList.toggle("cursor-typing", typing);
-    };
-    const onFocusOut = () => html.classList.remove("cursor-typing");
-
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerleave", onLeave);
+    document.addEventListener("mouseout", onOut);
+    window.addEventListener("blur", onBlur);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("focusin", onFocusIn);
-    window.addEventListener("focusout", onFocusOut);
 
     return () => {
-      html.classList.remove("custom-cursor", "cursor-visible", "cursor-hover", "cursor-down", "cursor-typing");
+      html.classList.remove("custom-cursor", "cursor-visible", "cursor-hover", "cursor-down", "cursor-native");
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("mouseout", onOut);
+      window.removeEventListener("blur", onBlur);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("focusin", onFocusIn);
-      window.removeEventListener("focusout", onFocusOut);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

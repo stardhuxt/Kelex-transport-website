@@ -1,56 +1,71 @@
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/storage/media";
+import { purgeExpiredRemovedMedia } from "@/lib/media-cleanup";
 import { UploadPhoto } from "@/components/admin/upload-photo";
-import { saveMediaDetailsAction, softDeleteMediaFormAction, restoreMediaFormAction } from "@/lib/actions/media-form";
-import type { MediaAsset } from "@/lib/db/types";
+import { PhotoLibrary } from "@/components/admin/photo-library";
+import { RemovedPhotoActions } from "@/components/admin/removed-photo-actions";
+import { REMOVED_PHOTO_DAYS, type MediaAsset } from "@/lib/db/types";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How long a removed photo has left before it is deleted for good. */
+function deletionNote(deletedAt: string): string {
+  const now = Date.now();
+  const due = new Date(deletedAt).getTime() + REMOVED_PHOTO_DAYS * DAY_MS;
+  const daysLeft = Math.ceil((due - now) / DAY_MS);
+  const date = new Date(due).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  if (daysLeft <= 0) return "Will be deleted for good within the next day.";
+  return `Deletes automatically in ${daysLeft} day${daysLeft === 1 ? "" : "s"} (on ${date}).`;
+}
 
 export default async function MediaLibraryPage() {
   const supabase = await createClient();
-  const { data } = await supabase.from("media_assets").select("*").order("created_at", { ascending: false });
+
+  // Clear out anything that has been in "Removed" for more than the waiting period.
+  await purgeExpiredRemovedMedia(supabase);
+
+  const { data } = await supabase
+    .from("media_assets")
+    .select("*")
+    .order("position", { ascending: true, nullsFirst: false })
+    .order("created_at");
   const photos = (data ?? []) as MediaAsset[];
   const active = photos.filter((p) => !p.deleted_at);
-  const removed = photos.filter((p) => p.deleted_at);
+  const removed = photos
+    .filter((p) => p.deleted_at)
+    .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""));
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-serif text-2xl font-semibold">Photos</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every photo here with the permission box ticked shows in the homepage gallery, oldest first. Remove one and it leaves the gallery; nothing else moves.
+          Every photo here with the permission box ticked shows in the homepage gallery, in the order below.
         </p>
       </div>
 
       <UploadPhoto />
 
-      <div>
-        <h2 className="font-serif text-lg font-semibold">Library ({active.length})</h2>
-        <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {active.map((photo) => (
-            <PhotoCard key={photo.id} photo={photo} />
-          ))}
-        </ul>
-        {active.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No photos yet. Upload the first one above.</p> : null}
-      </div>
+      <PhotoLibrary photos={active} />
 
       {removed.length > 0 ? (
         <div>
           <h2 className="font-serif text-lg font-semibold">Removed ({removed.length})</h2>
-          <p className="text-sm text-muted-foreground">Nothing is deleted straight away. Bring a photo back if you removed it by mistake.</p>
+          <p className="text-sm text-muted-foreground">
+            Removed photos are no longer on the website. Each one is deleted for good {REMOVED_PHOTO_DAYS} days after
+            it was removed. Bring one back if you removed it by mistake, or delete it for good now.
+          </p>
           <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {removed.map((photo) => (
-              <li key={photo.id} className="overflow-hidden rounded-2xl border border-border bg-card opacity-70">
-                <div className="relative aspect-[3/2] bg-muted">
+              <li key={photo.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="relative aspect-[3/2] bg-muted opacity-70">
                   {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail */}
                   <img src={mediaUrl(photo)} alt="" className="h-full w-full object-cover grayscale" />
                 </div>
                 <div className="space-y-2 p-4">
                   <p className="text-sm">{photo.alt_text}</p>
-                  <form action={restoreMediaFormAction}>
-                    <input type="hidden" name="id" value={photo.id} />
-                    <button type="submit" className="rounded-full border border-foreground/40 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-foreground/5">
-                      Bring back
-                    </button>
-                  </form>
+                  <p className="text-xs font-medium text-muted-foreground">{deletionNote(photo.deleted_at!)}</p>
+                  <RemovedPhotoActions id={photo.id} />
                 </div>
               </li>
             ))}
@@ -58,56 +73,5 @@ export default async function MediaLibraryPage() {
         </div>
       ) : null}
     </div>
-  );
-}
-
-function PhotoCard({ photo }: { photo: MediaAsset }) {
-  return (
-    <li className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="relative aspect-[3/2] bg-muted">
-        {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail */}
-        <img src={mediaUrl(photo)} alt="" className="h-full w-full object-cover" />
-        {!photo.rights_confirmed ? (
-          <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-            Needs permission check
-          </span>
-        ) : null}
-      </div>
-      <form action={saveMediaDetailsAction} className="space-y-2 p-4">
-        <input type="hidden" name="id" value={photo.id} />
-        <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Description</label>
-          <input
-            name="alt_text"
-            defaultValue={photo.alt_text}
-            className="block w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Caption shown on the site (optional)</label>
-          <input
-            name="caption"
-            defaultValue={photo.caption ?? ""}
-            className="block w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-          />
-        </div>
-        <label className="flex items-start gap-2 text-xs">
-          <input type="checkbox" name="rights_confirmed" defaultChecked={photo.rights_confirmed} className="mt-0.5 h-3.5 w-3.5" />
-          We have permission to use this photo
-        </label>
-        <div className="flex gap-2 pt-1">
-          <button type="submit" className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
-            Save
-          </button>
-          <button
-            type="submit"
-            formAction={softDeleteMediaFormAction}
-            className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-destructive hover:text-destructive"
-          >
-            Remove
-          </button>
-        </div>
-      </form>
-    </li>
   );
 }

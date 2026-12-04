@@ -50,7 +50,7 @@ export type HomeContent = {
   highlights: ServiceHighlight[];
   metrics: MetricRow[];
   updates: UpdateItem[];
-  /** Every approved photo, oldest first. `null` means the photo library could not be read at all. */
+  /** Every approved photo, in the order arranged on the admin Photos page. `null` means the photo library could not be read at all. */
   galleryPhotos: MediaAsset[] | null;
   media: Map<string, MediaAsset>;
   slides: ShowcaseSlide[];
@@ -74,7 +74,14 @@ export async function getHomeContent(): Promise<HomeContent> {
       .eq("published", true)
       .is("deleted_at", null)
       .order("story_date", { ascending: false }),
-    supabase.from("media_assets").select("*").eq("rights_confirmed", true).is("deleted_at", null).order("created_at"),
+    supabase
+      .from("media_assets")
+      .select("*")
+      .eq("rights_confirmed", true)
+      .is("deleted_at", null)
+      // The order the admin arranged on the Photos page.
+      .order("position", { ascending: true, nullsFirst: false })
+      .order("created_at"),
   ]);
 
   const sections: SiteSection[] = sectionsRes.data?.length ? sectionsRes.data : FALLBACK_SECTIONS;

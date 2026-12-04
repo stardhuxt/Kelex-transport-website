@@ -57,9 +57,15 @@ export type MediaAsset = {
   rights_confirmed: boolean;
   width: number | null;
   height: number | null;
+  /** Place in the gallery, 1 = first. Set by dragging photos in the admin Photos page. */
+  position: number | null;
+  /** When the photo was removed; it is deleted for good REMOVED_PHOTO_DAYS later. */
   deleted_at: string | null;
   created_at: string;
 };
+
+/** Days a removed photo waits in "Removed" before it is deleted for good. */
+export const REMOVED_PHOTO_DAYS = 5;
 
 export type Accent = "gold" | "green" | "blue" | "red" | "navy" | "teal";
 

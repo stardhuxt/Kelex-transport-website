@@ -13,7 +13,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { getSiteSettings } from "@/lib/theme";
 import { deriveCustomPalette } from "@/lib/color";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kelex-transport-website.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kelextransport.com";
 const SITE_TITLE = `Kelex Transport Ltd | ${BRAND.tagline}`;
 const SITE_DESCRIPTION =
   "Safe, reliable mini-bus travel between Ghana, Togo, Benin and Nigeria, every day of the week. Offices in Accra, Lagos and Umuahia.";

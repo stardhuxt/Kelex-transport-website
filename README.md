@@ -5,7 +5,8 @@ the owner edits the wording, the "Why choose us" boxes, the photo gallery and
 the colours. Built with Next.js, hosted on Vercel, with Supabase for the
 database, the admin login and photo storage.
 
-- Live site: https://kelex-transport-website.vercel.app
+- Live site: https://www.kelextransport.com (domain bought on Namecheap, renews December 2027, auto-renew off)
+- Backup address: https://kelex-transport-website.vercel.app
 - Code: the `stardhuxt/Kelex-transport-website` repository on GitHub.
   Every change pushed to its `main` branch is published by Vercel
   automatically within a minute or two.

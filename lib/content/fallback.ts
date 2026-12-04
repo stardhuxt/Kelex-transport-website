@@ -63,7 +63,7 @@ export const FALLBACK_SECTIONS: SiteSection[] = [
       eyebrow: "Who we are",
       heading: "Kelex Transport Ltd",
       text: "We run the full ECOWAS corridor both ways, in comfortable mini-buses, with experienced drivers and smooth border processing on every trip.",
-      roadmap: ["Accra", "Lome", "Cotonou", "Lagos"],
+      roadmap: ["Accra", "Lomé", "Cotonou", "Lagos"],
       also_serving: ["Onitsha", "Owerri", "Aba", "Umuahia"],
       offices: [
         {
@@ -96,9 +96,9 @@ export const FALLBACK_SECTIONS: SiteSection[] = [
     published: true,
     image_asset_id: null,
     body: {
-      eyebrow: "Our offices",
+      eyebrow: "Gallery",
       heading: "See Us on the Ground",
-      text: "Photos from our offices in Accra, Lagos and Umuahia.",
+      text: "Our offices, our buses and our passengers along the route.",
     },
     updated_at: now,
   },

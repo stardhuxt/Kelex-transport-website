@@ -16,7 +16,7 @@ export type SectionBody = {
   /** Used by the "Who We Are" section */
   vision?: string;
   mission?: string;
-  /** Route steps shown as joined pills, in order, e.g. ["Accra","Lome","Cotonou","Lagos"] */
+  /** Route steps shown as joined pills, in order, e.g. ["Accra","Lomé","Cotonou","Lagos"] */
   roadmap?: string[];
   /** Nigerian interstate towns served beyond the main Lagos stop, shown under the route pills */
   also_serving?: string[];

@@ -7,7 +7,7 @@ import type { ImageOption, SiteSection } from "@/lib/db/types";
 
 const SECTION_LABEL: Record<SiteSection["type"], string> = {
   hero: "Main slideshow story",
-  impact: "Our numbers (intro text only; the numbers themselves are fixed for now)",
+  impact: "Our numbers (the label and heading above the four numbers)",
   why_us: "Why choose us (intro text only; the boxes are on their own page)",
   about: "Who we are",
   gallery: "Photo gallery (intro text only; photos come from the Photos library)",
@@ -49,11 +49,11 @@ export function SectionForm({ section, mediaOptions }: { section: SiteSection; m
             <input
               name="roadmap"
               defaultValue={(b.roadmap ?? []).join(", ")}
-              placeholder="Accra, Lome, Cotonou, Lagos"
+              placeholder="Accra, Lomé, Cotonou, Lagos"
               className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Accra, Lome, Cotonou and Lagos show their country flag. Any other stop shows its name on its own.
+              Accra, Lomé, Cotonou and Lagos show their country flag. Any other stop shows its name on its own.
             </p>
           </div>
         </>

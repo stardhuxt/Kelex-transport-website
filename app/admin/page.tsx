@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function AdminDashboard() {
   const supabase = await createClient();
   const [sections, highlights, media, pendingMedia] = await Promise.all([
-    supabase.from("site_sections").select("id", { count: "exact", head: true }),
+    supabase.from("site_sections").select("id", { count: "exact", head: true }).neq("type", "updates"),
     supabase.from("service_highlights").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("media_assets").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("media_assets").select("id", { count: "exact", head: true }).eq("rights_confirmed", false).is("deleted_at", null),

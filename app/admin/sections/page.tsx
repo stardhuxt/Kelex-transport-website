@@ -7,7 +7,6 @@ import type { ImageOption, MediaAsset, SiteSection } from "@/lib/db/types";
 /** Shown as a section's title here when it has no heading of its own. */
 const SECTION_NAME: Partial<Record<SiteSection["type"], string>> = {
   impact: "Kelex by the numbers",
-  updates: "Latest updates",
 };
 
 export default async function SectionsPage() {
@@ -17,7 +16,9 @@ export default async function SectionsPage() {
     supabase.from("media_assets").select("*").eq("rights_confirmed", true).is("deleted_at", null).order("created_at", { ascending: false }),
   ]);
 
-  const sections = (sectionsData ?? []) as SiteSection[];
+  // "Latest updates" only appears on the homepage once updates exist, and
+  // there is nothing to add them with yet, so it isn't listed here.
+  const sections = ((sectionsData ?? []) as SiteSection[]).filter((s) => s.type !== "updates");
   const media = (mediaData ?? []) as MediaAsset[];
   const mediaOptions: ImageOption[] = media.map((m) => ({ value: m.id, label: m.alt_text, url: mediaUrl(m) }));
 

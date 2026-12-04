@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn, type AuthState } from "@/lib/actions/auth";
@@ -19,7 +20,9 @@ export default function LoginPage() {
         </Suspense>
 
         <p className="mt-6 text-xs text-muted-foreground">
-          Don&apos;t have an account yet? Ask another admin to create one for you from the admin area.
+          <Link href="/" className="font-medium text-foreground underline-offset-2 hover:underline">
+            Back to the website
+          </Link>
         </p>
       </div>
     </div>
@@ -36,7 +39,7 @@ function LoginForm() {
       <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
-          Username or email
+          Username
         </label>
         <input
           id="email"
@@ -62,7 +65,11 @@ function LoginForm() {
         />
       </div>
 
-      {state.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      {state.error ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {state.error}
+        </p>
+      ) : null}
 
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Signing in…" : "Sign in"}

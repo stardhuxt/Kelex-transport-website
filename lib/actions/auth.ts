@@ -13,17 +13,17 @@ export type AuthState = { error: string | null };
  * visits /login being able to create one for themselves.
  */
 /**
- * TEMPORARY, while the site is still being finalised: short usernames that
- * stand in for a full email address on the login form. Remove this (and set
- * a strong password) before the site goes live.
+ * Usernames that can be typed on the login form instead of the account's
+ * email address. The "admin" account's email is internal (".local" addresses
+ * never receive mail); people only ever see and type "admin".
  */
-const TEMP_USERNAMES: Record<string, string> = {
-  admin: "test-admin@kelex.local",
+const USERNAMES: Record<string, string> = {
+  admin: "admin@kelex.local",
 };
 
 export async function signIn(_prevState: AuthState, formData: FormData): Promise<AuthState> {
   const typed = String(formData.get("email") ?? "").trim();
-  const email = TEMP_USERNAMES[typed.toLowerCase()] ?? typed;
+  const email = USERNAMES[typed.toLowerCase()] ?? typed;
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/admin");
 
@@ -32,10 +32,22 @@ export async function signIn(_prevState: AuthState, formData: FormData): Promise
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let error: { status?: number; code?: string } | null = null;
+  try {
+    ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+  } catch {
+    error = { status: 0 };
+  }
 
   if (error) {
-    return { error: "That username and password don't match an account we have." };
+    // A wrong username or password comes back as 400; anything else means the
+    // database could not be reached (for example, if it has been paused).
+    const wrongDetails = error.status === 400 || error.code === "invalid_credentials";
+    return {
+      error: wrongDetails
+        ? "That username and password don't match. Please check them and try again."
+        : "The admin system can't be reached right now. Please wait a minute and try again.",
+    };
   }
 
   redirect(next.startsWith("/") ? next : "/admin");

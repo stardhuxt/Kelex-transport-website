@@ -13,9 +13,31 @@ import { SiteFooter } from "@/components/site-footer";
 import { getSiteSettings } from "@/lib/theme";
 import { deriveCustomPalette } from "@/lib/color";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kelex-transport-website.vercel.app";
+const SITE_TITLE = `Kelex Transport Ltd | ${BRAND.tagline}`;
+const SITE_DESCRIPTION =
+  "Safe, reliable mini-bus travel between Ghana, Togo, Benin and Nigeria, every day of the week. Offices in Accra, Lagos and Umuahia.";
+
 export const metadata: Metadata = {
-  title: `${BRAND.name} | ${BRAND.tagline}`,
-  description: "Safe, reliable bus travel between Ghana, Togo, Benin and Nigeria, every day of the week.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  // What WhatsApp, Facebook and other apps show when the site's link is shared.
+  openGraph: {
+    type: "website",
+    siteName: "Kelex Transport Ltd",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_GB",
+    images: [{ url: "/images/share-preview.jpg", width: 1200, height: 630, alt: "A Kelex Transport mini-bus on the road" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/images/share-preview.jpg"],
+  },
 };
 
 // The colour scheme (lib/theme.ts) is read fresh on every request so a

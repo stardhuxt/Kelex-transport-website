@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/guard";
 import { signOut } from "@/lib/actions/auth";
@@ -5,6 +6,11 @@ import { signOut } from "@/lib/actions/auth";
 // Every admin page reads the signed-in user's session and live database
 // rows on each request; none of it can be part of the static shell.
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Admin | Kelex Transport Ltd",
+  robots: { index: false, follow: false },
+};
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },
@@ -15,7 +21,7 @@ const NAV = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const profile = await requireStaff();
+  await requireStaff();
 
   return (
     <div className="min-h-screen bg-secondary/40">
@@ -42,7 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             ))}
           </nav>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span>{profile.email}</span>
+            <span>Signed in as Admin</span>
             <form action={signOut}>
               <button type="submit" className="rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted">
                 Sign out

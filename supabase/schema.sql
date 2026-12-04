@@ -195,7 +195,7 @@ values
   ('about', 'about', 3, '{
     "eyebrow": "Who we are", "heading": "Kelex Transport Ltd",
     "text": "We run the full ECOWAS corridor both ways, in comfortable mini-buses, with experienced drivers and smooth border processing on every trip.",
-    "roadmap": ["Accra", "Lome", "Cotonou", "Lagos"],
+    "roadmap": ["Accra", "Lomé", "Cotonou", "Lagos"],
     "also_serving": ["Onitsha", "Owerri", "Aba", "Umuahia"],
     "offices": [
       {"name": "Accra Office (Ghana)", "address": "Akasanoma Road, beside Necessaries by Nacia, Accra", "phones": ["0246 907 866", "0500 288 938"], "whatsapp": "233246907866"},
@@ -203,7 +203,7 @@ values
       {"name": "Umuahia Office (Nigeria)", "address": "Umuahia, Abia State", "phones": ["0704 051 6948", "0707 207 0470"], "whatsapp": "2347040516948"}
     ]
   }'::jsonb),
-  ('gallery', 'gallery', 4, '{"eyebrow": "Our offices", "heading": "See Us on the Ground", "text": "Photos from our offices in Accra, Lagos and Umuahia."}'::jsonb),
+  ('gallery', 'gallery', 4, '{"eyebrow": "Gallery", "heading": "See Us on the Ground", "text": "Our offices, our buses and our passengers along the route."}'::jsonb),
   ('updates', 'updates', 5, '{"eyebrow": "Latest", "heading": "Latest Updates"}'::jsonb),
   ('contact', 'get_involved', 6, '{
     "eyebrow": "Ready when you are", "heading": "Ready to Travel With Kelex?",

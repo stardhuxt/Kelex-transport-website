@@ -80,8 +80,11 @@ export async function moveSectionAction(formData: FormData) {
   const direction = String(formData.get("direction"));
   const supabase = await createClient();
 
-  const { data: rows } = await supabase.from("site_sections").select("id, position").order("position");
-  if (!rows) return;
+  const { data: all } = await supabase.from("site_sections").select("id, position, type").order("position");
+  if (!all) return;
+  // "Latest updates" isn't listed in the admin (it only shows once updates
+  // exist), so the arrows move sections past it as if it weren't there.
+  const rows = all.filter((r) => r.type !== "updates");
 
   const index = rows.findIndex((r) => r.id === id);
   const swapIndex = direction === "up" ? index - 1 : index + 1;

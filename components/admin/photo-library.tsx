@@ -11,6 +11,7 @@ import {
   closestCenter,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
@@ -58,6 +59,19 @@ export function PhotoLibrary({ photos }: { photos: MediaAsset[] }) {
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  // What screen readers say while a photo is being moved.
+  const describe = (id: string | number) => {
+    const at = order.indexOf(String(id));
+    return `photo ${at + 1}, ${byId.get(String(id))?.alt_text ?? ""}`;
+  };
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${describe(active.id)}.`,
+    onDragOver: ({ active, over }) => (over ? `${describe(active.id)} is over place ${order.indexOf(String(over.id)) + 1}.` : undefined),
+    onDragEnd: ({ active, over }) =>
+      over ? `Dropped at place ${order.indexOf(String(over.id)) + 1}. Press Done, save this order to keep it.` : `Dropped ${describe(active.id)}.`,
+    onDragCancel: ({ active }) => `Moving cancelled. ${describe(active.id)} stays where it was.`,
+  };
 
   function onDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -144,7 +158,17 @@ export function PhotoLibrary({ photos }: { photos: MediaAsset[] }) {
         </div>
       ) : null}
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: {
+            draggable: "To move this photo, press space or enter, use the arrow keys to move it, then press space or enter again to drop it.",
+          },
+        }}
+      >
         <SortableContext items={order} strategy={rectSortingStrategy}>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photosInOrder.map((photo, index) => (

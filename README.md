@@ -34,7 +34,7 @@ Open `/admin` (or click "Admin" at the bottom of the homepage) and sign in.
 | --- | --- |
 | Homepage sections | The wording of each section, the route stops, the contact buttons, which sections show, and their order |
 | Why choose us | The coloured boxes. Add, edit, reorder or remove them |
-| Photos | The homepage gallery. Every photo with the permission box ticked shows there, oldest first |
+| Photos | The homepage gallery. Upload any photo (iPhone photos too; large ones are shrunk automatically). Drag photos by their number to arrange them, then press "Done, save this order". Removed photos are deleted for good after 5 days, or straight away with "Delete for good" |
 | Appearance | The colour scheme: four presets, or any two colours of your own |
 
 Adding or removing a box, photo, button or section never breaks the layout:

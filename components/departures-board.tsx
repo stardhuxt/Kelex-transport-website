@@ -59,20 +59,20 @@ function RouteColumn({ direction, buses, now }: { direction: Direction; buses: B
   const To = FLAG[route.toCountry];
 
   return (
-    <div className="rounded-3xl bg-white/[0.06] p-4 ring-1 ring-white/15 sm:p-5" data-testid={`route-${direction}`}>
+    <div className="rounded-3xl bg-secondary/60 p-4 ring-1 ring-border sm:p-5" data-testid={`route-${direction}`}>
       <div className="mb-4 flex items-center gap-3">
         <span className="flex items-center gap-1.5" aria-hidden="true">
           <From className="h-5 w-7 rounded-sm shadow" />
-          <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#eeb400]" fill="none">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 text-accent-strong" fill="none">
             <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <To className="h-5 w-7 rounded-sm shadow" />
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold uppercase leading-tight tracking-wide text-white">
+          <h3 className="font-display text-lg font-semibold uppercase leading-tight tracking-wide text-foreground">
             {route.from} to {route.to}
           </h3>
-          <p className="text-xs text-white/70">{route.label}</p>
+          <p className="text-xs text-muted-foreground">{route.label}</p>
         </div>
       </div>
 
@@ -83,11 +83,11 @@ function RouteColumn({ direction, buses, now }: { direction: Direction; buses: B
           ))}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-dashed border-white/25 px-5 py-6 text-center" data-testid="route-empty">
-          <p className="font-medium text-white">Departure times for this route will be posted shortly.</p>
-          <p className="mt-1.5 text-sm text-white/70">
+        <div className="rounded-2xl border border-dashed border-border bg-card/40 px-5 py-6 text-center" data-testid="route-empty">
+          <p className="font-medium text-foreground">Departure times for this route will be posted shortly.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             For today&apos;s schedule, call our {route.from} office on{" "}
-            <a href={`tel:${route.officePhone.tel}`} className="font-semibold text-[#eeb400] underline-offset-2 hover:underline">
+            <a href={`tel:${route.officePhone.tel}`} className="font-semibold text-accent-strong underline-offset-2 hover:underline">
               {route.officePhone.display}
             </a>
             .
@@ -107,14 +107,14 @@ function BusCard({ bus, now }: { bus: BusDeparture; now: number }) {
 
   const pill =
     status.stage === "upcoming"
-      ? { text: "On schedule", cls: "bg-[#1e88c7] text-white" }
+      ? { text: "On schedule", cls: "bg-accent text-accent-foreground" }
       : status.stage === "boarding"
-        ? { text: "Boarding now", cls: "bg-[#eeb400] text-[#14163a]" }
-        : { text: "Departed", cls: "bg-white/20 text-white" };
+        ? { text: "Boarding now", cls: "bg-emerald-600 text-white" }
+        : { text: "Departed", cls: "bg-muted text-muted-foreground ring-1 ring-border" };
 
   return (
     <li
-      className={`rounded-2xl bg-card p-4 text-card-foreground shadow-md transition-opacity ${status.stage === "departed" ? "opacity-75" : ""}`}
+      className={`rounded-2xl bg-card p-4 text-card-foreground shadow-md ring-1 ring-border transition-opacity ${status.stage === "departed" ? "opacity-75" : ""}`}
       data-testid="bus-card"
       data-stage={status.stage}
     >
@@ -132,7 +132,7 @@ function BusCard({ bus, now }: { bus: BusDeparture; now: number }) {
             </span>
             <span aria-hidden="true" className="text-muted-foreground">·</span>
             <span
-              className="rounded-md border-2 border-foreground/70 bg-white px-1.5 py-px font-mono text-xs font-bold tracking-wider text-[#111827]"
+              className="rounded-md border-2 border-[#111827]/70 bg-white px-1.5 py-px font-mono text-xs font-bold tracking-wider text-[#111827]"
               aria-label={`Number plate ${bus.plate_number}`}
             >
               {bus.plate_number}
@@ -218,7 +218,7 @@ function LiveCountdown({
 
   return (
     <div
-      className={`mt-3 rounded-xl px-3 py-3 ${boarding ? "bg-[#eeb400]/20" : "bg-[#1e88c7]/10"}`}
+      className={`mt-3 rounded-xl px-3 py-3 ${boarding ? "bg-emerald-500/15" : "bg-accent/15"}`}
       data-testid="bus-countdown"
       data-seconds={secs}
     >
@@ -238,9 +238,9 @@ function LiveCountdown({
         <Colon />
         <ClockTile value={s} label="Sec" boarding={boarding} highlight />
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/10" aria-hidden="true">
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
         <div
-          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${boarding ? "bg-[#eeb400]" : "bg-[#1e88c7]"}`}
+          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${boarding ? "bg-emerald-600" : "bg-accent"}`}
           style={{ width: `${(left * 100).toFixed(2)}%` }}
         />
       </div>
@@ -252,7 +252,7 @@ function LiveCountdown({
 
 function ClockTile({ value, label, boarding, highlight }: { value: number; label: string; boarding: boolean; highlight?: boolean }) {
   const digits = String(value).padStart(2, "0").split("");
-  const face = highlight ? (boarding ? "bg-[#eeb400] text-[#14163a]" : "bg-[#1e88c7] text-white") : "bg-[#14163a] text-white";
+  const face = highlight ? (boarding ? "bg-emerald-600 text-white" : "bg-accent text-accent-foreground") : "bg-surface-1 text-white";
   return (
     <div className="flex flex-col items-center">
       <div

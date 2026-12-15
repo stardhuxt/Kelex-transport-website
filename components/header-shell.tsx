@@ -40,6 +40,7 @@ export function HeaderShell() {
   const solid = !isHome || scrolled;
 
   return (
+    <>
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300 no-print",
@@ -78,13 +79,17 @@ export function HeaderShell() {
         </button>
       </div>
 
-      {/* Mobile side drawer: a separate fixed element, kept deliberately independent
-          of the header's own blur/backdrop so it never gets clipped on mobile browsers. */}
+    </header>
+      {/* Mobile side drawer. It sits outside <header> on purpose: the header's
+          blur effect would otherwise squeeze this fixed panel down to the
+          header's own height, leaving the links floating over the page. */}
       <div
         className={cn(
           "fixed inset-0 z-[60] md:hidden",
           drawerOpen ? "pointer-events-auto" : "pointer-events-none",
         )}
+        aria-hidden={!drawerOpen}
+        data-testid="mobile-menu"
       >
         <div
           onClick={() => setDrawerOpen(false)}
@@ -92,33 +97,40 @@ export function HeaderShell() {
         />
         <div
           className={cn(
-            "absolute right-0 top-0 h-full w-72 max-w-[85vw] border-l border-white/10 bg-card p-6 shadow-xl transition-transform duration-300",
+            "absolute right-0 top-0 h-full w-72 max-w-[85vw] overflow-y-auto border-l border-white/10 bg-surface-1 p-6 shadow-2xl transition-transform duration-300",
             drawerOpen ? "translate-x-0" : "translate-x-full",
           )}
         >
           <div className="mb-8 flex items-center justify-between">
             <Logo tone="light" />
-            <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-full text-white">
+            <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" tabIndex={drawerOpen ? 0 : -1} className="flex h-9 w-9 items-center justify-center rounded-full text-white">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
           </div>
-          <nav className="flex flex-col gap-4 text-base font-medium text-white">
+          <nav className="flex flex-col gap-1 text-base font-medium text-white">
             {NAV.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setDrawerOpen(false)}>
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                tabIndex={drawerOpen ? 0 : -1}
+                className="rounded-xl px-3 py-3 hover:bg-white/10"
+              >
                 {item.label}
               </Link>
             ))}
             <a
               href="tel:+233246907866"
-              className="mt-2 inline-flex justify-center rounded-full bg-[#eeb400] px-4 py-2.5 font-semibold text-[#1a1200]"
+              tabIndex={drawerOpen ? 0 : -1}
+              className="mt-4 inline-flex justify-center rounded-full bg-[#eeb400] px-4 py-2.5 font-semibold text-[#1a1200]"
             >
               Book a seat
             </a>
           </nav>
         </div>
       </div>
-    </header>
+    </>
   );
 }

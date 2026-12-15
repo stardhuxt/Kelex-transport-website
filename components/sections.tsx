@@ -454,15 +454,15 @@ export function DeparturesSection({
 }) {
   const b = section.body;
   return (
-    <section id="departures" className="scroll-mt-20 bg-surface-0 py-14 text-white" aria-labelledby="departures-heading">
+    <section id="departures" className="scroll-mt-20 bg-background py-14 text-foreground" aria-labelledby="departures-heading">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Eyebrow light>{b.eyebrow}</Eyebrow>
+            <Eyebrow>{b.eyebrow}</Eyebrow>
             <h2 id="departures-heading" className="text-3xl font-bold sm:text-4xl">{b.heading || "Today's Departures"}</h2>
-            {b.text ? <p className="mt-3 max-w-2xl text-white/80">{b.text}</p> : null}
+            {b.text ? <p className="mt-3 max-w-2xl text-muted-foreground">{b.text}</p> : null}
           </div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white/90 ring-1 ring-white/20">
+          <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-foreground ring-1 ring-border">
             <span aria-hidden="true" className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -471,7 +471,7 @@ export function DeparturesSection({
           </p>
         </div>
         <DeparturesBoard departures={departures} serverNow={serverNow} />
-        <p className="mt-5 text-xs text-white/65">
+        <p className="mt-5 text-xs text-muted-foreground">
           Times are local to each boarding point ({ROUTES.ng_gh.zoneName} for {ROUTES.ng_gh.from}, {ROUTES.gh_ng.zoneName} for {ROUTES.gh_ng.from}).
           Please arrive by the reporting time; buses leave on schedule.
         </p>

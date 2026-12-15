@@ -86,7 +86,7 @@ export function DepartureForm({
           <FormButtons canRemove={Boolean(departure)} />
         </div>
         {message && !busy ? (
-          <p role="status" className={`text-sm font-medium ${message.ok ? "text-emerald-700" : "text-destructive"}`}>
+          <p role="status" className={`self-start rounded-lg px-3 py-2 text-sm font-medium ${message.ok ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "bg-red-50 text-red-800 ring-1 ring-red-200"}`}>
             {message.message}
           </p>
         ) : null}

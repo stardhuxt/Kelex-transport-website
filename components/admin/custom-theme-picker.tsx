@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { deriveCustomPalette, normalizeHex } from "@/lib/color";
-import { saveCustomThemeAction } from "@/lib/actions/theme";
+import { saveCustomThemeAction, type ThemeFormState } from "@/lib/actions/theme";
 
 type Props = {
   isActive: boolean;
@@ -19,7 +19,8 @@ type Props = {
 export function CustomThemePicker({ isActive, initialBackground, initialAccent }: Props) {
   const [background, setBackground] = useState(initialBackground);
   const [accent, setAccent] = useState(initialAccent);
-  const [pending, setPending] = useState(false);
+  // The button is only greyed out while a save is actually running, then comes back.
+  const [result, formAction, pending] = useActionState<ThemeFormState, FormData>(saveCustomThemeAction, null);
 
   const preview = useMemo(() => {
     const bg = normalizeHex(background) ?? initialBackground;
@@ -40,11 +41,7 @@ export function CustomThemePicker({ isActive, initialBackground, initialAccent }
         site stays readable.
       </span>
 
-      <form
-        action={saveCustomThemeAction}
-        onSubmit={() => setPending(true)}
-        className="mt-4 flex flex-col gap-4"
-      >
+      <form action={formAction} className="mt-4 flex flex-col gap-4" data-testid="custom-theme-form">
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-3 text-sm font-medium">
             Background
@@ -98,8 +95,13 @@ export function CustomThemePicker({ isActive, initialBackground, initialAccent }
           disabled={pending}
           className="self-start rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
         >
-          {isActive ? "Save changes" : "Use this scheme"}
+          {pending ? "Saving…" : isActive ? "Save changes" : "Use this scheme"}
         </button>
+        {result && !pending ? (
+          <p role="status" className={`self-start rounded-lg px-3 py-2 text-sm font-medium ${result.ok ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "bg-red-50 text-red-800 ring-1 ring-red-200"}`}>
+            {result.message}
+          </p>
+        ) : null}
       </form>
     </div>
   );

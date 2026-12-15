@@ -1,5 +1,5 @@
 import { getSiteSettings, THEME_OPTIONS, DEFAULT_CUSTOM_BACKGROUND, DEFAULT_CUSTOM_ACCENT } from "@/lib/theme";
-import { saveThemeAction } from "@/lib/actions/theme";
+import { ThemePresetCard } from "@/components/admin/theme-preset-card";
 import { CustomThemePicker } from "@/components/admin/custom-theme-picker";
 
 export default async function AppearancePage() {
@@ -11,7 +11,7 @@ export default async function AppearancePage() {
       <div>
         <h1 className="font-serif text-2xl font-semibold">Appearance</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pick the colour scheme for the whole site. Changes apply immediately for every visitor.
+          Click a colour scheme to use it on the whole site straight away, or build your own below. You can switch back and forth as often as you like.
         </p>
       </div>
 
@@ -20,27 +20,7 @@ export default async function AppearancePage() {
           const isActive = opt.value === active;
           return (
             <li key={opt.value}>
-              <form action={saveThemeAction}>
-                <input type="hidden" name="theme" value={opt.value} />
-                <button
-                  type="submit"
-                  disabled={isActive}
-                  className={`w-full rounded-2xl border p-4 text-left transition-colors ${
-                    isActive ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary/60"
-                  }`}
-                >
-                  <span className="flex gap-1.5" aria-hidden="true">
-                    {opt.swatch.map((c, i) => (
-                      <span key={i} className="h-8 w-8 rounded-full border border-white/10" style={{ background: c }} />
-                    ))}
-                  </span>
-                  <span className="mt-3 block font-serif text-lg font-semibold">
-                    {opt.label}
-                    {isActive ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle font-sans text-xs font-semibold text-primary-foreground">Active</span> : null}
-                  </span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{opt.description}</span>
-                </button>
-              </form>
+              <ThemePresetCard option={opt} isActive={isActive} />
             </li>
           );
         })}

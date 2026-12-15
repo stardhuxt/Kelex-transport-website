@@ -7,6 +7,7 @@ import { Logo } from "@/components/navigation/logo";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/#departures", label: "Departures" },
   { href: "/#route", label: "Our Route" },
   { href: "/#why-us", label: "Why Choose Us" },
   { href: "/#gallery", label: "Gallery" },

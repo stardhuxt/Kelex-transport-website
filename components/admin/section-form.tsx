@@ -14,6 +14,7 @@ const SECTION_LABEL: Record<SiteSection["type"], string> = {
   updates: "Latest updates (intro text)",
   get_involved: "Ready to travel with us (closing call to action)",
   text: "Extra section",
+  departures: "Departure board (heading and intro; the buses are on the Departures page)",
 };
 
 export function SectionForm({ section, mediaOptions }: { section: SiteSection; mediaOptions: ImageOption[] }) {

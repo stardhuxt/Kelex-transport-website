@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authUnreachable } from "@/lib/auth/reachable";
 
 /**
  * Runs on every request to keep the Supabase auth session's cookies fresh.
@@ -32,10 +33,13 @@ export async function proxy(request: NextRequest) {
   // rewrites the cookie; without this call the cookie just goes stale.
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
   // Keep the admin area behind a login, but let the login page itself through.
-  if (request.nextUrl.pathname.startsWith("/admin") && !user) {
+  // If the database simply can't be reached, don't log the admin out: the
+  // admin pages show a "try again in a minute" message instead.
+  if (request.nextUrl.pathname.startsWith("/admin") && !user && !authUnreachable(error)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", request.nextUrl.pathname);

@@ -1,16 +1,25 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { SHOW_FOR_MS } from "@/lib/departures";
+
+function freshSince() {
+  return new Date(Date.now() - SHOW_FOR_MS).toISOString();
+}
 
 export default async function AdminDashboard() {
+  await connection();
   const supabase = await createClient();
-  const [sections, highlights, media, pendingMedia] = await Promise.all([
+  const [sections, highlights, media, pendingMedia, liveBuses] = await Promise.all([
     supabase.from("site_sections").select("id", { count: "exact", head: true }).neq("type", "updates"),
     supabase.from("service_highlights").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("media_assets").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("media_assets").select("id", { count: "exact", head: true }).eq("rights_confirmed", false).is("deleted_at", null),
+    supabase.from("bus_departures").select("id", { count: "exact", head: true }).gt("updated_at", freshSince()),
   ]);
 
   const cards = [
+    { href: "/admin/departures", label: "Departures", count: liveBuses.count ?? 0, note: "Buses on the website now. Post today's times here." },
     { href: "/admin/sections", label: "Homepage sections", count: sections.count ?? 0, note: "Edit wording, photos and the order they appear in." },
     { href: "/admin/highlights", label: "Why choose us", count: highlights.count ?? 0, note: "The coloured boxes on the homepage." },
     { href: "/admin/media", label: "Photos", count: media.count ?? 0, note: pendingMedia.count ? `${pendingMedia.count} waiting on a permission check` : "All photos checked" },

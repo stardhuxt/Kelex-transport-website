@@ -1,6 +1,7 @@
 import { HeroShowcase } from "@/components/hero-showcase";
 import {
   AboutSection,
+  DeparturesSection,
   GallerySection,
   GetInvolvedSection,
   ImpactSection,
@@ -18,7 +19,7 @@ import { getHomeContent } from "@/lib/content/home";
 export const instant = false;
 
 export default async function Home() {
-  const { sections, highlights, metrics, updates, galleryPhotos, media, slides } = await getHomeContent();
+  const { sections, highlights, metrics, updates, galleryPhotos, media, slides, departures, serverNow } = await getHomeContent();
 
   return (
     <>
@@ -27,6 +28,8 @@ export default async function Home() {
           simply leaves it out; the rest close up around it. */}
       {sections.map((section) => {
         switch (section.type) {
+          case "departures":
+            return <DeparturesSection key={section.id} section={section} departures={departures} serverNow={serverNow} />;
           case "impact":
             return <ImpactSection key={section.id} section={section} metrics={metrics} />;
           case "why_us":

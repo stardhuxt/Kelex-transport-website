@@ -1,10 +1,12 @@
 import "server-only";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ACCENTS } from "@/lib/brand";
 import type { IconName } from "@/components/icons";
 import type { ShowcaseSlide } from "@/components/hero-showcase";
 import type { MediaAsset, ServiceHighlight, SiteSection, UpdateItem } from "@/lib/db/types";
 import type { MetricRow } from "@/lib/metrics/display";
+import { SHOW_FOR_MS, type BusDeparture } from "@/lib/departures";
 
 /** Falls back to this when a table is briefly empty or unreachable, so the site never goes blank. */
 import {
@@ -42,6 +44,7 @@ const SLIDE_ICON: Record<string, IconName> = {
   updates: "calendar",
   get_involved: "phone",
   text: "bus",
+  departures: "clock",
 };
 
 export type HomeContent = {
@@ -54,12 +57,19 @@ export type HomeContent = {
   galleryPhotos: MediaAsset[] | null;
   media: Map<string, MediaAsset>;
   slides: ShowcaseSlide[];
+  /** Buses saved in the last 24 hours, for the departure board. */
+  departures: BusDeparture[];
+  /** The server clock when the page was made, so the board's first paint matches. */
+  serverNow: number;
 };
 
 export async function getHomeContent(): Promise<HomeContent> {
+  // Built fresh for every visitor, so the departure board uses the current time.
+  await connection();
   const supabase = await createClient();
+  const serverNow = Date.now();
 
-  const [sectionsRes, highlightsRes, metricsRes, updatesRes, mediaRes] = await Promise.all([
+  const [sectionsRes, highlightsRes, metricsRes, updatesRes, mediaRes, departuresRes] = await Promise.all([
     supabase.from("site_sections").select("*").eq("published", true).order("position"),
     supabase
       .from("service_highlights")
@@ -82,6 +92,13 @@ export async function getHomeContent(): Promise<HomeContent> {
       // The order the admin arranged on the Photos page.
       .order("position", { ascending: true, nullsFirst: false })
       .order("created_at"),
+    supabase
+      .from("bus_departures")
+      .select("*")
+      // The database also hides anything older than 24 hours from visitors;
+      // this keeps the same rule if that ever changes.
+      .gt("updated_at", new Date(serverNow - SHOW_FOR_MS).toISOString())
+      .order("depart_at"),
   ]);
 
   const sections: SiteSection[] = sectionsRes.data?.length ? sectionsRes.data : FALLBACK_SECTIONS;
@@ -89,6 +106,7 @@ export async function getHomeContent(): Promise<HomeContent> {
   const metrics: MetricRow[] = metricsRes.data?.length ? metricsRes.data : FALLBACK_METRICS;
   const updates: UpdateItem[] = updatesRes.data ?? [];
   const galleryPhotos: MediaAsset[] | null = mediaRes.data ?? null;
+  const departures: BusDeparture[] = departuresRes.data ?? [];
 
   const media = new Map<string, MediaAsset>((galleryPhotos ?? []).map((m) => [m.id, m]));
   const bySlug = new Map(sections.map((s) => [s.slug, s]));
@@ -128,5 +146,5 @@ export async function getHomeContent(): Promise<HomeContent> {
       };
     });
 
-  return { sections, bySlug, highlights, metrics, updates, galleryPhotos, media, slides };
+  return { sections, bySlug, highlights, metrics, updates, galleryPhotos, media, slides, departures, serverNow };
 }

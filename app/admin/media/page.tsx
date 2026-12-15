@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/storage/media";
 import { purgeExpiredRemovedMedia } from "@/lib/media-cleanup";
@@ -19,6 +20,7 @@ function deletionNote(deletedAt: string): string {
 }
 
 export default async function MediaLibraryPage() {
+  await connection();
   const supabase = await createClient();
 
   // Clear out anything that has been in "Removed" for more than the waiting period.

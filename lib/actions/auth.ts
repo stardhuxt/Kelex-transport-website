@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error: string | null };
+/** `username` is sent back so the form keeps it after a wrong password. */
+export type AuthState = { error: string | null; username?: string };
 
 /**
  * Sign-in only. There is deliberately no public sign-up action: this app's
@@ -28,7 +29,7 @@ export async function signIn(_prevState: AuthState, formData: FormData): Promise
   const next = String(formData.get("next") ?? "/admin");
 
   if (!email || !password) {
-    return { error: "Enter your username and password." };
+    return { error: "Enter your username and password.", username: typed };
   }
 
   const supabase = await createClient();
@@ -47,10 +48,12 @@ export async function signIn(_prevState: AuthState, formData: FormData): Promise
       error: wrongDetails
         ? "That username and password don't match. Please check them and try again."
         : "The admin system can't be reached right now. Please wait a minute and try again.",
+      username: typed,
     };
   }
 
-  redirect(next.startsWith("/") ? next : "/admin");
+  // Only ever return to a page on this site ("//other-site.com" would leave it).
+  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/admin");
 }
 
 export async function signOut() {

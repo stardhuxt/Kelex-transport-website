@@ -39,7 +39,8 @@ export type SiteSection = {
     | "gallery"
     | "updates"
     | "get_involved"
-    | "text";
+    | "text"
+    | "departures";
   position: number;
   published: boolean;
   image_asset_id: string | null;

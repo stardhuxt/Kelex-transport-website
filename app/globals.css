@@ -254,6 +254,35 @@
     transform: scale(1.03);
   }
 }
+/* Departure board: each clock digit rolls in from above when it changes */
+@keyframes digit-roll {
+  from {
+    opacity: 0;
+    transform: translateY(-65%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.digit-roll {
+  display: inline-block;
+  animation: digit-roll 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes colon-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.25;
+  }
+}
+.colon-blink {
+  animation: colon-blink 1s steps(1) infinite;
+}
+
 @utility animate-rise {
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

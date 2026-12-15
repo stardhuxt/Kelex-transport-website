@@ -155,28 +155,28 @@ function BusCard({ bus, now }: { bus: BusDeparture; now: number }) {
         </div>
       </dl>
 
-      <div
-        className={`mt-3 rounded-xl px-3 py-2.5 text-sm ${
-          status.stage === "boarding" ? "bg-[#eeb400]/20" : status.stage === "upcoming" ? "bg-[#1e88c7]/10" : "bg-muted/60"
-        }`}
-        data-testid="bus-countdown"
-      >
-        {status.stage === "upcoming" ? (
-          <p>
-            <span className="font-display text-lg font-semibold">{formatDuration(status.msLeft)}</span>{" "}
-            <span className="text-muted-foreground">until reporting time ({day.toLowerCase()}, {report})</span>
-          </p>
-        ) : status.stage === "boarding" ? (
-          <p>
-            <span className="font-semibold">Passengers boarding.</span> Departs in{" "}
-            <span className="font-display text-lg font-semibold">{formatDuration(status.msLeft)}</span>
-          </p>
-        ) : (
+      {status.stage === "departed" ? (
+        <div className="mt-3 rounded-xl bg-muted/60 px-3 py-2.5 text-sm" data-testid="bus-countdown">
           <p className="font-medium">
             This bus has departed ({day.toLowerCase()}, {depart}).
           </p>
-        )}
-      </div>
+        </div>
+      ) : (
+        <LiveCountdown
+          stage={status.stage}
+          msLeft={status.msLeft}
+          totalMs={
+            status.stage === "upcoming"
+              ? new Date(bus.report_at).getTime() - new Date(bus.updated_at).getTime()
+              : new Date(bus.depart_at).getTime() - new Date(bus.report_at).getTime()
+          }
+          spoken={
+            status.stage === "upcoming"
+              ? `${formatDuration(status.msLeft)} until reporting time (${day.toLowerCase()}, ${report})`
+              : `Passengers boarding. Departs in ${formatDuration(status.msLeft)}`
+          }
+        />
+      )}
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
@@ -190,4 +190,86 @@ function BusCard({ bus, now }: { bus: BusDeparture; now: number }) {
       </div>
     </li>
   );
+}
+
+/**
+ * The ticking clock: days (only when needed), hours, minutes and seconds in
+ * separate tiles. Each digit rolls in as it changes, the colons blink once a
+ * second, and the bar underneath shrinks as the time runs out.
+ */
+function LiveCountdown({
+  stage,
+  msLeft,
+  totalMs,
+  spoken,
+}: {
+  stage: "upcoming" | "boarding";
+  msLeft: number;
+  totalMs: number;
+  spoken: string;
+}) {
+  const secs = Math.max(0, Math.ceil(msLeft / 1000));
+  const days = Math.floor(secs / 86400);
+  const hours = Math.floor((secs % 86400) / 3600);
+  const mins = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const left = totalMs > 0 ? Math.min(1, Math.max(0, msLeft / totalMs)) : 0;
+  const boarding = stage === "boarding";
+
+  return (
+    <div
+      className={`mt-3 rounded-xl px-3 py-3 ${boarding ? "bg-[#eeb400]/20" : "bg-[#1e88c7]/10"}`}
+      data-testid="bus-countdown"
+      data-seconds={secs}
+    >
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {boarding ? "Passengers boarding · Departs in" : "Reporting time in"}
+      </p>
+      <div className="mt-2 flex items-start gap-1 sm:gap-1.5" aria-hidden="true">
+        {days > 0 ? (
+          <>
+            <ClockTile value={days} label={days === 1 ? "Day" : "Days"} boarding={boarding} />
+            <Colon />
+          </>
+        ) : null}
+        <ClockTile value={hours} label="Hrs" boarding={boarding} />
+        <Colon />
+        <ClockTile value={mins} label="Min" boarding={boarding} />
+        <Colon />
+        <ClockTile value={s} label="Sec" boarding={boarding} highlight />
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/10" aria-hidden="true">
+        <div
+          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${boarding ? "bg-[#eeb400]" : "bg-[#1e88c7]"}`}
+          style={{ width: `${(left * 100).toFixed(2)}%` }}
+        />
+      </div>
+      {/* Screen readers get the same information in words, once a minute rather than every second. */}
+      <p className="sr-only">{spoken}</p>
+    </div>
+  );
+}
+
+function ClockTile({ value, label, boarding, highlight }: { value: number; label: string; boarding: boolean; highlight?: boolean }) {
+  const digits = String(value).padStart(2, "0").split("");
+  const face = highlight ? (boarding ? "bg-[#eeb400] text-[#14163a]" : "bg-[#1e88c7] text-white") : "bg-[#14163a] text-white";
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        className={`flex min-w-[2.9rem] justify-center overflow-hidden rounded-lg px-1.5 py-1 font-display text-2xl font-semibold leading-none tabular-nums shadow-inner sm:min-w-[3.3rem] sm:text-3xl ${face}`}
+      >
+        {digits.map((d, i) => (
+          // A new key whenever the digit changes makes it roll in again.
+          <span key={`${i}-${d}`} className="digit-roll py-1">
+            {d}
+          </span>
+        ))}
+      </div>
+      <span className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+
+function Colon() {
+  return <span className="colon-blink pt-1.5 font-display text-2xl font-semibold text-foreground/60 sm:text-3xl">:</span>;
 }
